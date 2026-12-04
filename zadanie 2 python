@@ -1,0 +1,66 @@
+class Track:
+    def __init__(self, title, artist, duration):
+        self.title = title
+        self.artist = artist
+        self.duration = duration
+
+    def play(self):
+        print(f"Odtwarzam: {self.artist} - {self.title} ({self.duration // 60}:{self.duration % 60:02d})")
+
+
+class Playlist:
+    def __init__(self, name):
+        self.name = name
+        self.tracks = []
+
+    def add_track(self, track):
+        self.tracks.append(track)
+
+    def remove_track(self, title):
+        for track in self.tracks:
+            if track.title == title:
+                self.tracks.remove(track)
+                return True
+        return False
+
+    def calculate_total_duration(self):
+        total = 0
+        for track in self.tracks:
+            total += track.duration
+        return total
+
+    def play_all(self):
+        print(f"=== Playlista: {self.name} ===")
+        for track in self.tracks:
+            track.play()
+
+
+class User:
+    def __init__(self, username):
+        self.username = username
+        self.playlists = []
+
+    def create_playlist(self, name):
+        playlist = Playlist(name)
+        self.playlists.append(playlist)
+        return playlist
+
+
+if __name__ == "__main__":
+    queen = Track("Bohemian Rhapsody", "Queen", 354)
+    eagles = Track("Hotel California", "Eagles", 391)
+    zeppelin = Track("Awake", "Godsmack", 282)
+
+    user = User("Bartosz")
+    rock = user.create_playlist("Rock klasyczny")
+    rock.add_track(queen)
+    rock.add_track(eagles)
+    rock.add_track(zeppelin)
+
+    rock.play_all()
+
+    total = rock.calculate_total_duration()
+    print(f"Całkowity czas playlisty: {total // 60} min {total % 60} s")
+
+    rock.remove_track("Hotel California")
+    print(f"Po usunięciu utworu: {rock.calculate_total_duration()} s")
