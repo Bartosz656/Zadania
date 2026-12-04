@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+
+public class Track
+{
+    public string Title { get; set; }
+    public string Artist { get; set; }
+    public int Duration { get; set; }
+    public Track(string title, string artist, int duration)
+    {
+        Title = title;
+        Artist = artist;
+        Duration = duration;
+    }
+    public void Play()
+    {
+        Console.WriteLine($"Odtwarzam: {Artist} - {Title} ({Duration / 60}:{Duration % 60:D2})");
+    }
+}
+public class Playlist
+{
+    public string Name { get; set; }
+    public List<Track> Tracks { get; private set; }
+    public Playlist(string name)
+    {
+        Name = name;
+        Tracks = new List<Track>();
+    }
+    public void AddTrack(Track track)
+    {
+        Tracks.Add(track);
+    }
+    public bool RemoveTrack(string title)
+    {
+        Track found = Tracks.Find(t => t.Title == title);
+        if (found != null)
+        {
+            Tracks.Remove(found);
+            return true;
+        }
+        return false;
+    }
+    public int CalculateTotalDuration()
+    {
+        int total = 0;
+        foreach (var track in Tracks)
+        {
+            total += track.Duration;
+        }
+        return total;
+    }
+    public void PlayAll()
+    {
+        Console.WriteLine($"=== Playlista: {Name} ===");
+        foreach (var track in Tracks)
+        {
+            track.Play();
+        }
+    }
+}
+
+public class User
+{
+    public string Username { get; set; }
+    public List<Playlist> Playlists { get; private set; }
+    public User(string username)
+    {
+        Username = username;
+        Playlists = new List<Playlist>();
+    }
+    public Playlist CreatePlaylist(string name)
+    {
+        Playlist playlist = new Playlist(name);
+        Playlists.Add(playlist);
+        return playlist;
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Track queen = new Track("Bohemian Rhapsody", "Queen", 354);
+        Track eagles = new Track("Hotel California", "Eagles", 391);
+        Track zeppelin = new Track("Awake", "Godsmack", 282);
+
+        User user = new User("Bartosz");
+        Playlist rock = user.CreatePlaylist("Rock klasyczny");
+        rock.AddTrack(queen);
+        rock.AddTrack(eagles);
+        rock.AddTrack(zeppelin);
+
+  
+        rock.PlayAll();
+
+      
+        int total = rock.CalculateTotalDuration();
+        Console.WriteLine($"Całkowity czas playlisty: {total / 60} min {total % 60} s");
+
+    
+        rock.RemoveTrack("Hotel California");
+        Console.WriteLine($"Po usunięciu utworu: {rock.CalculateTotalDuration()} s");
+    }
+}
